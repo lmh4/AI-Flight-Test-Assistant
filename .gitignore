@@ -1,0 +1,29 @@
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Private configuration and credentials
+.env
+.env.*
+!.env.example
+
+# MATLAB temporary files
+*.asv
+*.m~
+slprj/
+codegen/
+*.slxc
+
+# Raw and processed flight data
+Flight_Data/Raw/*
+!Flight_Data/Raw/.gitkeep
+Flight_Data/Processed/*
+!Flight_Data/Processed/.gitkeep
+
+# Operating system files
+.DS_Store
+Thumbs.db
