@@ -21,6 +21,12 @@ def load_nasa_ames_1001(file_path):
     header_lines = lines[:header_line_count]
     header_text = "\n".join(header_lines)
 
+    # Extract variable descriptions
+    n = int(lines[9])
+    start = 10 + 2*n
+    end = start + n
+    var_descriptions = lines[start:end]
+
     # Extract dependent variable names (48)
     depend_var_names = header_lines[-1].split()
 
@@ -28,8 +34,27 @@ def load_nasa_ames_1001(file_path):
     column_names = depend_var_names.copy()
     column_names[0] = "TIME_NP"
 
+    time_np_descr = lines[8]
+    var_descriptions = [time_np_descr] + var_descriptions
+
+
+    if len(column_names) != len(var_descriptions):
+        raise ValueError(f"Column names and variable description lengths do not match")
+
+    column_description = dict(zip(column_names, var_descriptions))
+
     if len(column_names) != 49:
         raise ValueError(f"Expected 49 column names, found {len(column_names)}")
+
+    # Get units
+    units = {}
+    for name, description in column_description.items():
+        split_descr = description.split("[")
+        unit = split_descr[-1].rstrip("]")
+        units[name] = unit
+
+    units["TIME_NP"] = "sec"
+
 
     # Load measurement records
     data = pd.read_csv(
@@ -52,7 +77,9 @@ def load_nasa_ames_1001(file_path):
         "header_line_count": header_line_count,
         "record_count": len(data),
         "column_count": len(data.columns),
-        "header_text": header_text
+        "column_description": column_description,
+        "header_text": header_text,
+        "units": units
     }
 
     return data, metadata
@@ -86,3 +113,13 @@ if __name__ == "__main__":
     print("\nDATA TYPES")
     print("----------")
     print(flight_data.dtypes)
+
+    print("\nTEST DESCRIPTIONS")
+    print("----------")
+    print(metadata["column_description"]["QC"])
+
+    print("\nTEST UNITS")
+    print("----------")
+    print(metadata["units"]["PS"])
+
+    print(set(metadata["units"].values()))

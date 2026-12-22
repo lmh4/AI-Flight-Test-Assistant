@@ -30,3 +30,6 @@ Flight_Data/Processed/*
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Random paths/scripts not needed
+MCP_Server/matlab_test.py
